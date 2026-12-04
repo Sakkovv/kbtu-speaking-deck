@@ -21,6 +21,14 @@ func main() {
 	srv := NewServer(store)
 	r := gin.Default()
 
+	// Эндпоинт для авто-пинга (GET и HEAD — для cron-job.org и UptimeRobot)
+	r.GET("/health", func(c *gin.Context) {
+		c.String(http.StatusOK, "ok")
+	})
+	r.HEAD("/health", func(c *gin.Context) {
+		c.Status(http.StatusOK)
+	})
+
 	r.GET("/", func(c *gin.Context) {
 		data, err := staticFiles.ReadFile("static/index.html")
 		if err != nil {
