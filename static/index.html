@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academic Speaking</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --soft: #eef2f7;
+      --border: #dfe5ef;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --amber: #d97706;
+      --accent: #f97316;
+      --red: #dc2626;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-weight: 800; font-size: 17px; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--soft);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 24px auto;
+      padding: 0 18px 60px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    select, input, textarea {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 15px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+
+    .deck-pill {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+      margin-bottom: 18px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      min-height: 30px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .q-en {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.38;
+      margin-bottom: 24px;
+    }
+
+    /* Dual Timer Box */
+    .timers-wrapper {
+      background: var(--soft);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid transparent;
+      transition: 0.15s;
+    }
+    .timer-row.active-prep {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+    .timer-row.active-speak {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .timer-row.finished {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .timer-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .timer-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      min-width: 96px;
+    }
+    .timer-row.active-prep .timer-label { color: var(--amber); }
+    .timer-row.active-speak .timer-label { color: var(--primary); }
+    .timer-row.finished .timer-label { color: var(--red); }
+
+    .clock {
+      font-size: 36px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .clock-prep {
+      font-size: 28px;
+      color: var(--text);
+    }
+    .timer-row.finished .clock { color: var(--red); }
+
+    .time-field-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 10px;
+    }
+    .time-field-wrap input {
+      border: none;
+      padding: 4px;
+      width: 60px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .time-field-wrap span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .timer-actions {
+      display: flex;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-orange { background: var(--accent); color: #fff; width: 100%; font-size: 16px; padding: 15px; }
+    .btn-blue { background: var(--primary); color: #fff; }
+    .btn-white { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 9px 16px; font-size: 14px; border-radius: 10px; }
+
+    /* Admin CRUD */
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .sec-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .row > input { flex: 1; min-width: 220px; }
+
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .item-text {
+      font-weight: 600;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      padding: 24px;
+    }
+    .modal-card textarea {
+      width: 100%;
+      margin-bottom: 14px;
+      resize: vertical;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 20px; }
+      .q-en { font-size: 21px; }
+      .clock { font-size: 30px; }
+      .clock-prep { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">Academic Speaking</div>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="btnTabExam">Билеты</button>
+    <button type="button" class="tab-btn" id="btnTabAdmin">Админка</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- ==================== БИЛЕТЫ ==================== -->
+  <section id="viewExam" class="view active">
+    <div class="filter-row">
+      <select id="unitFilter">
+        <option value="ALL">Все темы</option>
+      </select>
+
+      <select id="modeSelect">
+        <option value="no_same_category">Без повторов и чередования</option>
+        <option value="random">Случайно без повторов</option>
+        <option value="grouped_unit">По темам подряд</option>
+        <option value="sequential">Строго по списку</option>
+      </select>
+
+      <div class="deck-pill">
+        <span id="counterLabel">Осталось: —</span>
+        <button type="button" class="btn btn-white btn-sm" id="btnShuffle">Тасовать</button>
+        <button type="button" class="btn btn-white btn-sm" id="btnResetDeck">Сбросить</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <span class="badge" id="unitBadge">Готово</span>
+        <button type="button" class="btn btn-white btn-sm" id="btnUndo" style="display:none;">Вернуть билет</button>
+      </div>
+
+      <div class="q-en" id="qText">Нажмите «Следующий билет»</div>
+
+      <!-- Двухэтапный таймер: Подготовка -> Ответ -->
+      <div class="timers-wrapper">
+        <div class="timer-row" id="prepRow">
+          <div class="timer-info">
+            <span class="timer-label">Подготовка</span>
+            <span class="clock clock-prep" id="prepClock">00:00</span>
+          </div>
+          <div class="time-field-wrap" title="Время подготовки в минутах (например: 0, 0:30, 1)">
+            <input type="text" id="prepInput" value="0" />
+            <span>мин</span>
+          </div>
+        </div>
+
+        <div class="timer-row" id="speakRow">
+          <div class="timer-info">
+            <span class="timer-label">Ответ</span>
+            <span class="clock" id="speakClock">02:00</span>
+          </div>
+          <div class="time-field-wrap" title="Время ответа в минутах (например: 2, 1.5, 1:30)">
+            <input type="text" id="speakInput" value="2" />
+            <span>мин</span>
+          </div>
+        </div>
+
+        <div class="timer-actions">
+          <button type="button" class="btn btn-blue btn-sm" id="btnTimerToggle">Старт</button>
+          <button type="button" class="btn btn-white btn-sm" id="btnTimerReset">Сброс</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-orange" id="btnDraw">Следующий билет</button>
+    </div>
+  </section>
+
+  <!-- ==================== АДМИНКА (ТОЛЬКО CRUD) ==================== -->
+  <section id="viewAdmin" class="view">
+    <div class="card" id="loginCard" style="max-width:380px; margin:40px auto;">
+      <div class="sec-title">Вход для преподавателя</div>
+      <div class="row" style="margin-bottom:0;">
+        <input type="password" id="pinInput" placeholder="Код доступа" />
+        <button type="button" class="btn btn-blue" id="btnLogin">Войти</button>
+      </div>
+    </div>
+
+    <div id="adminBody" style="display:none;">
+      <div class="admin-header">
+        <strong id="teacherLabel" style="font-size:16px;">Преподаватель</strong>
+        <button type="button" class="btn btn-white btn-sm" id="btnLogout">Выйти</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">Добавить вопрос</div>
+        <div class="row" style="margin-bottom:0;">
+          <input type="text" id="newQuestionInput" placeholder="Введите вопрос..." />
+          <button type="button" class="btn btn-blue" id="btnAddQuestion">Добавить</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <input type="text" id="searchInput" placeholder="Поиск..." />
+          <button type="button" class="btn btn-white btn-sm" id="btnAdminResetDrawn">Сбросить пройденные</button>
+          <button type="button" class="btn btn-white btn-sm" style="color:var(--red);" id="btnDeleteAll">Удалить все</button>
+        </div>
+        <div id="questionsList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Update Modal -->
+<div class="modal" id="editModal">
+  <div class="modal-card">
+    <div class="sec-title">Изменить вопрос</div>
+    <input type="hidden" id="editId" />
+    <textarea id="editQuestionInput" rows="3"></textarea>
+    <div class="row" style="justify-content:flex-end; margin-bottom:0;">
+      <button type="button" class="btn btn-white btn-sm" id="btnCancelEdit">Отмена</button>
+      <button type="button" class="btn btn-blue btn-sm" id="btnSaveEdit">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let state = { topics: [], settings: { draw_mode: 'no_same_category', prep_seconds: 0, speak_seconds: 120 }, active_total: 0, remaining: 0 };
+  let pin = sessionStorage.getItem('sp_pin') || '';
+  let teacherName = sessionStorage.getItem('sp_teacher') || 'Преподаватель';
+  let activeTopic = null;
+  let initialSettingsLoaded = false;
+
+  // Dual Timer State
+  let prepTotalSec = 0;
+  let speakTotalSec = 120;
+  let prepLeftSec = 0;
+  let speakLeftSec = 120;
+  let currentPhase = 'IDLE'; // 'IDLE' | 'PREP' | 'SPEAK' | 'DONE'
+  let timerInterval = null;
+  let audioCtx = null;
+  let saveTimerDebounce = null;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  // Небольшой мягкий звон после таймера подготовки
+  function playPrepChime() {
+    try {
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(880, now); // A5
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(1318.5, now); // E6 (обертон колокольчика)
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.75);
+      osc2.stop(now + 0.75);
+    } catch (_) {}
+  }
+
+  // Три небольших сигнала после спикинг-таймера
+  function playEndTripleBeep() {
+    try {
+      ensureAudioCtx();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      for (let i = 0; i < 3; i++) {
+        const start = now + i * 0.24;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(920, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.22, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(start);
+        osc.stop(start + 0.16);
+      }
+    } catch (_) {}
+  }
+
+  function parseDuration(raw, allowZero) {
+    const val = String(raw || '').trim().replace(',', '.');
+    if (!val) return allowZero ? 0 : 120;
+    if (val.includes(':')) {
+      const parts = val.split(':');
+      const m = Math.max(0, parseInt(parts[0], 10) || 0);
+      const s = Math.max(0, Math.min(59, parseInt(parts[1], 10) || 0));
+      const total = m * 60 + s;
+      if (allowZero) return total;
+      return total > 0 ? total : 60;
+    }
+    const mins = parseFloat(val);
+    if (isNaN(mins) || mins < 0) return allowZero ? 0 : 120;
+    const total = Math.round(mins * 60);
+    if (allowZero) return total;
+    return total > 0 ? total : 60;
+  }
+
+  function secondsToInputStr(sec) {
+    if (sec <= 0) return '0';
+    if (sec % 60 === 0) return String(sec / 60);
+    const m = Math.floor(sec / 60);
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function formatClock(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function renderTimers() {
+    document.getElementById('prepClock').textContent = formatClock(prepLeftSec);
+    document.getElementById('speakClock').textContent = formatClock(speakLeftSec);
+
+    const prepRow = document.getElementById('prepRow');
+    const speakRow = document.getElementById('speakRow');
+    prepRow.className = 'timer-row';
+    speakRow.className = 'timer-row';
+
+    if (currentPhase === 'PREP') {
+      prepRow.classList.add('active-prep');
+    } else if (currentPhase === 'SPEAK') {
+      speakRow.classList.add('active-speak');
+    } else if (currentPhase === 'DONE') {
+      speakRow.classList.add('finished');
+    }
+  }
+
+  function stopIntervalOnly() {
+    if (timerInterval !== null) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function applyInputs(saveToServer = false) {
+    stopIntervalOnly();
+    prepTotalSec = parseDuration(document.getElementById('prepInput').value, true);
+    speakTotalSec = parseDuration(document.getElementById('speakInput').value, false);
+    prepLeftSec = prepTotalSec;
+    speakLeftSec = speakTotalSec;
+    currentPhase = 'IDLE';
+    document.getElementById('btnTimerToggle').textContent = 'Старт';
+    renderTimers();
+
+    if (saveToServer) {
+      clearTimeout(saveTimerDebounce);
+      saveTimerDebounce = setTimeout(() => {
+        api('/api/settings', 'PUT', {
+          prep_seconds: prepTotalSec,
+          speak_seconds: speakTotalSec
+        }).catch(() => {});
+      }, 400);
+    }
+  }
+
+  function toggleTimer() {
+    ensureAudioCtx();
+
+    if (timerInterval !== null) {
+      stopIntervalOnly();
+      document.getElementById('btnTimerToggle').textContent = 'Продолжить';
+      return;
+    }
+
+    if (currentPhase === 'DONE') {
+      prepTotalSec = parseDuration(document.getElementById('prepInput').value, true);
+      speakTotalSec = parseDuration(document.getElementById('speakInput').value, false);
+      prepLeftSec = prepTotalSec;
+      speakLeftSec = speakTotalSec;
+      currentPhase = 'IDLE';
+    }
+
+    if (currentPhase === 'IDLE') {
+      currentPhase = prepLeftSec > 0 ? 'PREP' : 'SPEAK';
+    }
+
+    document.getElementById('btnTimerToggle').textContent = 'Пауза';
+    renderTimers();
+
+    timerInterval = setInterval(() => {
+      if (currentPhase === 'PREP') {
+        if (prepLeftSec > 0) {
+          prepLeftSec--;
+          renderTimers();
+        }
+        if (prepLeftSec <= 0) {
+          playPrepChime();
+          currentPhase = 'SPEAK';
+          renderTimers();
+        }
+        return;
+      }
+
+      if (currentPhase === 'SPEAK') {
+        if (speakLeftSec > 0) {
+          speakLeftSec--;
+          renderTimers();
+        }
+        if (speakLeftSec <= 0) {
+          stopIntervalOnly();
+          currentPhase = 'DONE';
+          document.getElementById('btnTimerToggle').textContent = 'Старт';
+          renderTimers();
+          playEndTripleBeep();
+        }
+      }
+    }, 1000);
+  }
+
+  document.getElementById('prepInput').addEventListener('input', () => applyInputs(true));
+  document.getElementById('speakInput').addEventListener('input', () => applyInputs(true));
+  document.getElementById('btnTimerToggle').addEventListener('click', toggleTimer);
+  document.getElementById('btnTimerReset').addEventListener('click', () => applyInputs(false));
+
+  // API helper
+  async function api(url, method = 'GET', body = null) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (pin) headers['X-Admin-Pin'] = pin;
+    const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка');
+    return data;
+  }
+
+  async function loadState() {
+    try {
+      state = await api('/api/state');
+      document.getElementById('modeSelect').value = state.settings.draw_mode || 'no_same_category';
+      document.getElementById('counterLabel').textContent = `Осталось: ${state.remaining} / ${state.active_total}`;
+
+      if (!initialSettingsLoaded) {
+        initialSettingsLoaded = true;
+        const savedPrep = state.settings.prep_seconds ?? 0;
+        const savedSpeak = state.settings.speak_seconds || 120;
+        document.getElementById('prepInput').value = secondsToInputStr(savedPrep);
+        document.getElementById('speakInput').value = secondsToInputStr(savedSpeak);
+        applyInputs(false);
+      }
+
+      const uSel = document.getElementById('unitFilter');
+      const prev = uSel.value;
+      const units = [...new Set(state.topics.filter(t => t.is_active).map(t => t.unit))];
+      uSel.innerHTML = `<option value="ALL">Все темы</option>` +
+        units.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+      if (units.includes(prev)) uSel.value = prev;
+
+      renderAdminList();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Deck Actions
+  document.getElementById('btnDraw').addEventListener('click', async () => {
+    try {
+      const res = await api('/api/deck/draw', 'POST', {
+        unit_filter: document.getElementById('unitFilter').value,
+        mode_override: document.getElementById('modeSelect').value
+      });
+
+      if (res.empty) {
+        activeTopic = null;
+        document.getElementById('btnUndo').style.display = 'none';
+        document.getElementById('unitBadge').textContent = 'Финиш';
+        document.getElementById('qText').textContent = res.message;
+        return;
+      }
+
+      activeTopic = res.topic;
+      document.getElementById('btnUndo').style.display = 'inline-block';
+      document.getElementById('unitBadge').textContent = activeTopic.unit;
+      document.getElementById('qText').textContent = activeTopic.title_en;
+      applyInputs(false);
+      await loadState();
+    } catch (e) {
+      alert(e.message);
+    }
+  });
+
+  document.getElementById('btnUndo').addEventListener('click', async () => {
+    if (!activeTopic) return;
+    await api(`/api/topics/${activeTopic.id}/undraw`, 'POST');
+    activeTopic = null;
+    document.getElementById('btnUndo').style.display = 'none';
+    document.getElementById('unitBadge').textContent = 'Возвращено';
+    document.getElementById('qText').textContent = 'Билет возвращён в колоду';
+    await loadState();
+  });
+
+  document.getElementById('btnShuffle').addEventListener('click', async () => {
+    await api('/api/deck/shuffle', 'POST');
+    await loadState();
+  });
+
+  async function resetDeck() {
+    await api('/api/deck/reset', 'POST');
+    activeTopic = null;
+    document.getElementById('btnUndo').style.display = 'none';
+    await loadState();
+  }
+
+  document.getElementById('btnResetDeck').addEventListener('click', resetDeck);
+  document.getElementById('btnAdminResetDrawn').addEventListener('click', resetDeck);
+
+  document.getElementById('modeSelect').addEventListener('change', async () => {
+    await api('/api/settings', 'PUT', { draw_mode: document.getElementById('modeSelect').value });
+  });
+
+  // Tabs
+  function switchTab(tab) {
+    document.getElementById('viewExam').classList.toggle('active', tab === 'exam');
+    document.getElementById('viewAdmin').classList.toggle('active', tab === 'admin');
+    document.getElementById('btnTabExam').classList.toggle('active', tab === 'exam');
+    document.getElementById('btnTabAdmin').classList.toggle('active', tab === 'admin');
+    if (tab === 'admin' && pin) {
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('adminBody').style.display = 'block';
+      document.getElementById('teacherLabel').textContent = `Преподаватель: ${teacherName}`;
+    }
+  }
+
+  document.getElementById('btnTabExam').addEventListener('click', () => switchTab('exam'));
+  document.getElementById('btnTabAdmin').addEventListener('click', () => switchTab('admin'));
+
+  // Admin Auth
+  async function loginAdmin() {
+    pin = document.getElementById('pinInput').value.trim();
+    try {
+      const res = await api('/api/admin/verify', 'POST');
+      teacherName = res.teacher || 'Преподаватель';
+      sessionStorage.setItem('sp_pin', pin);
+      sessionStorage.setItem('sp_teacher', teacherName);
+      document.getElementById('pinInput').value = '';
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('adminBody').style.display = 'block';
+      document.getElementById('teacherLabel').textContent = `Преподаватель: ${teacherName}`;
+      renderAdminList();
+    } catch (e) {
+      pin = '';
+      alert(e.message);
+    }
+  }
+
+  document.getElementById('btnLogin').addEventListener('click', loginAdmin);
+  document.getElementById('pinInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loginAdmin();
+  });
+
+  document.getElementById('btnLogout').addEventListener('click', () => {
+    pin = '';
+    sessionStorage.removeItem('sp_pin');
+    sessionStorage.removeItem('sp_teacher');
+    document.getElementById('adminBody').style.display = 'none';
+    document.getElementById('loginCard').style.display = 'block';
+  });
+
+  // Admin CRUD
+  async function addQuestion() {
+    const input = document.getElementById('newQuestionInput');
+    const text = input.value.trim();
+    if (!text) return;
+    try {
+      await api('/api/topics', 'POST', { title_en: text });
+      input.value = '';
+      await loadState();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  document.getElementById('btnAddQuestion').addEventListener('click', addQuestion);
+  document.getElementById('newQuestionInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addQuestion();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', renderAdminList);
+
+  function openEditModal(id) {
+    const t = state.topics.find(x => x.id === id);
+    if (!t) return;
+    document.getElementById('editId').value = t.id;
+    document.getElementById('editQuestionInput').value = t.title_en;
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  document.getElementById('btnCancelEdit').addEventListener('click', () => {
+    document.getElementById('editModal').classList.remove('open');
+  });
+
+  document.getElementById('btnSaveEdit').addEventListener('click', async () => {
+    const id = parseInt(document.getElementById('editId').value, 10);
+    const text = document.getElementById('editQuestionInput').value.trim();
+    if (!text) return;
+    try {
+      await api(`/api/topics/${id}`, 'PUT', { title_en: text });
+      document.getElementById('editModal').classList.remove('open');
+      await loadState();
+    } catch (e) {
+      alert(e.message);
+    }
+  });
+
+  async function deleteQuestion(id) {
+    if (!confirm('Удалить вопрос?')) return;
+    try {
+      await api(`/api/topics/${id}`, 'DELETE');
+      await loadState();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  document.getElementById('btnDeleteAll').addEventListener('click', async () => {
+    if (!confirm('Удалить абсолютно все вопросы?')) return;
+    try {
+      await api('/api/topics', 'DELETE');
+      activeTopic = null;
+      await loadState();
+    } catch (e) {
+      alert(e.message);
+    }
+  });
+
+  function renderAdminList() {
+    const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+    const list = state.topics.filter(t => !q || t.title_en.toLowerCase().includes(q));
+
+    document.getElementById('questionsList').innerHTML = list.map(t => `
+      <div class="item">
+        <div class="item-text">${esc(t.title_en)}</div>
+        <div class="item-actions">
+          <button type="button" class="btn btn-white btn-sm" onclick="openEditModal(${t.id})">Изменить</button>
+          <button type="button" class="btn btn-white btn-sm" style="color:var(--red);" onclick="deleteQuestion(${t.id})">Удалить</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  renderTimers();
+  loadState();
+</script>
+</body>
+</html>

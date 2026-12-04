@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kbtu
+      POSTGRES_PASSWORD: kbtu_secret_password
+      POSTGRES_DB: speaking_deck
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://kbtu:kbtu_secret_password@db:5432/speaking_deck?sslmode=disable
+      ADMIN_PIN: "11102"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
